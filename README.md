@@ -16,6 +16,99 @@ If bundler is not being used to manage dependencies, install the gem by executin
 
 ## Usage
 
+### Look for objects inside a class
+
+Run these commands from the application root. Klee reads Ruby source with
+Prism. It does not load the application or require a database or an LLM.
+
+```sh
+klee mixins
+klee host Order
+klee fields
+```
+
+Each command defaults to `app/models/**/*.rb` and `lib/**/*.rb`. To inspect
+a different tree, supply quoted globs, for example
+`klee host Store::Order 'src/**/*.rb'`. Include the files that define the
+mixins as well as the file that uses them.
+
+- `mixins` lists locally defined modules and their direct consumers, with
+  single consumers first. A single consumer is a starting point for review.
+- `host` follows literal `include` and `prepend` declarations through local
+  modules. It lists candidate groups with their defining owners, source
+  locations, internal calls and calls to other methods on the host.
+- `fields` looks for arrays of at least three distinct identifier-like strings
+  or symbols. It reports lists whose names appear together in a method or
+  constant in at least three files. A match can include hash keys, literal
+  values and literal parts of interpolated strings. Check the source to see
+  whether the matches represent the same concept.
+
+For example, suppose `Order` includes a pricing module.
+
+```ruby
+class Order
+  include Pricing
+
+  def total(zone, day)
+    subtotal + shipping(zone, day)
+  end
+
+  def subtotal = 10
+end
+
+module Pricing
+  def shipping(zone, day) = rate(zone, day) * 2
+  def rate(zone, day) = day.sunday? ? zone.weekend : zone.weekday
+end
+```
+
+`klee host Order` groups `total`, `shipping` and `rate` by the shared
+parameters `day` and `zone`. It also shows that `total` calls `subtotal` outside
+the group. That dependency is a reason to consider moving just the shipping
+calculation into its own object.
+
+The same evidence is available in Ruby.
+
+```ruby
+cb = Klee.scan(profile: :rails)
+cb.mixin_consumers["Pricing"] # => ["Order"]
+order = cb.host("Order")
+order.mixins                  # => ["Pricing"]
+order.definitions["rate"].owner # => "Pricing"
+order.callers_of(:rate)       # => ["shipping"]
+order.cross_owner_calls       # => [["total", "shipping"]]
+
+candidate = order.candidates.first
+candidate.kind                # => :parameters
+candidate.terms               # => ["day", "zone"]
+candidate.members.map(&:name) # => ["rate", "shipping", "total"]
+candidate.calls               # => [["shipping", "rate"], ["total", "shipping"]]
+candidate.dependencies        # => ["subtotal"]
+
+cb.shared_fields(min_files: 2).each do |group|
+  p group.names
+  group.locations.each { |loc| puts "#{loc.path}:#{loc.line} #{loc.name}" }
+end
+```
+
+The host report uses two rules. Use `order.candidates(min_methods: 4)` or
+`klee host Order --min-methods 4` to raise the default minimum of three.
+
+- **Parameters.** A chain of local calls connects methods declaring at least
+  two parameter names in common. The same pair must persist throughout the
+  group. Larger groups come first, then groups with fewer local dependencies.
+- **State.** Several methods test the same field using `case`, `==`, `!=` or
+  `in?`, and at least one method writes it. Klee recognizes direct instance
+  variable and setter assignments and literal fields in calls such as
+  `update!(status: ...)`. Groups with fewer writers come first.
+
+These are static hints. Counts cover the scanned files only. Host analysis
+uses explicit instance method definitions, including private methods, and
+matches bare and `self` calls by name. It skips class methods, inherited
+superclass methods, generated accessors and unresolved mixins. Dynamic
+dispatch and runtime load order can change which method runs. Vocabulary
+stopwords and frequency thresholds do not filter structural evidence.
+
 ### Sort methods based upon patterns
 ```ruby
 class Something
