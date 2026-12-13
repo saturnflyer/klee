@@ -34,7 +34,7 @@ module Klee
     end
 
     def clusters
-      build_clusters(pairs)
+      ConnectedComponents.from(pairs.each_key).sort_by { |c| -c.size }
     end
 
     private
@@ -45,37 +45,6 @@ module Klee
 
     def each_pair(items)
       items.combination(2).each { |pair| yield pair.sort }
-    end
-
-    def build_clusters(pair_data)
-      graph = Hash.new { |h, k| h[k] = Set.new }
-      pair_data.each_key do |(a, b)|
-        graph[a] << b
-        graph[b] << a
-      end
-
-      visited = Set.new
-      clusters = []
-
-      graph.each_key do |node|
-        next if visited.include?(node)
-
-        cluster = Set.new
-        stack = [node]
-
-        while stack.any?
-          current = stack.pop
-          next if visited.include?(current)
-
-          visited << current
-          cluster << current
-          stack.concat(graph[current].to_a)
-        end
-
-        clusters << cluster if cluster.size > 1
-      end
-
-      clusters.sort_by { |c| -c.size }
     end
   end
 end
