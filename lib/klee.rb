@@ -9,8 +9,13 @@ require_relative "klee/concepts"
 require_relative "klee/file_analyzer"
 require_relative "klee/collaborators"
 require_relative "klee/concept_index"
+require_relative "klee/connected_components"
 require_relative "klee/collaborator_index"
 require_relative "klee/profile"
+require_relative "klee/method_definition"
+require_relative "klee/host"
+require_relative "klee/structure_index"
+require_relative "klee/field_index"
 require_relative "klee/codebase"
 
 module Klee
