@@ -8,20 +8,20 @@ GEM
   remote: https://rubygems.org/
   specs:
     ast (2.4.3)
-    bigdecimal (4.1.3)
-    debug (1.11.1)
-      irb (~> 1.10)
+    bigdecimal (4.1.4)
+    debug (1.13.3)
+      irb (~> 1.17)
       reline (>= 0.3.8)
-    drb (2.2.3)
-    erb (6.0.7)
+    drb (2.3.2)
+    erb (6.1.0)
     hana (1.3.7)
-    io-console (0.9.4)
-    irb (1.18.0)
+    io-console (0.9.6)
+    irb (1.19.0)
       pp (>= 0.6.0)
       prism (>= 1.3.0)
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
-    json (2.21.2)
+    json (3.3.2)
     json_schemer (2.5.0)
       bigdecimal
       hana (~> 1.3)
@@ -30,39 +30,39 @@ GEM
     language_server-protocol (3.17.0.6)
     lint_roller (1.1.0)
     logger (1.7.0)
-    mcp (0.25.0)
+    mcp (1.15.0)
       json_schemer (>= 2.4)
-    minitest (6.0.6)
+    minitest (6.1.0)
       drb (~> 2.0)
-      prism (~> 1.5)
-    parallel (2.2.0)
-    parser (3.3.12.0)
+      prism (>= 1.5, < 3)
+    parallel (2.3.1)
+    parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
     pp (0.6.4)
       prettyprint
-    prettyprint (0.2.0)
-    prism (1.9.0)
+    prettyprint (0.2.1)
+    prism (2.3.0)
     racc (1.8.1)
     rainbow (3.1.1)
     rake (13.4.2)
     rake-manifest (0.2.4)
-    rbs (4.2.0)
+    rbs (4.4.1)
       logger
       prism (>= 1.6.0)
       tsort
-    rdoc (8.0.0)
+    rdoc (8.2.0)
       erb
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
       tsort
-    regexp_parser (2.12.0)
+    regexp_parser (2.14.2)
     reissue (0.5.2)
       rake
-    reline (0.7.0)
-      io-console (~> 0.5)
-    rubocop (1.88.2)
-      json (~> 2.3)
+    reline (0.8.0)
+      io-console (~> 0.9)
+    rubocop (1.91.0)
+      json (>= 2.3)
       language_server-protocol (~> 3.17.0.2)
       lint_roller (~> 1.1.0)
       parallel (>= 1.10)
@@ -72,20 +72,23 @@ GEM
       rubocop-ast (>= 1.49.0, < 2.0)
       ruby-progressbar (~> 1.7)
       unicode-display_width (>= 2.4.0, < 4.0)
-    rubocop-ast (1.50.0)
+    rubocop-ast (1.54.0)
+      ast (~> 2.4)
       parser (>= 3.3.7.2)
-      prism (~> 1.7)
+      prism (>= 1.7)
+      racc
     rubocop-performance (1.26.1)
       lint_roller (~> 1.1)
       rubocop (>= 1.75.0, < 2.0)
       rubocop-ast (>= 1.47.1, < 2.0)
     ruby-progressbar (1.13.0)
-    simplecov (1.3.0)
+    simplecov (1.4.0)
+      prism (>= 1.5, < 3)
     simpleidn (0.3.0)
-    standard (1.56.0)
+    standard (1.57.0)
       language_server-protocol (~> 3.17.0.2)
       lint_roller (~> 1.0)
-      rubocop (~> 1.88.0)
+      rubocop (~> 1.91.0)
       standard-custom (~> 1.0.0)
       standard-performance (~> 1.8)
     standard-custom (1.0.2)
@@ -95,9 +98,9 @@ GEM
       lint_roller (~> 1.1)
       rubocop-performance (~> 1.26.0)
     tsort (0.2.0)
-    unicode-display_width (3.2.0)
-      unicode-emoji (~> 4.1)
-    unicode-emoji (4.2.0)
+    unicode-display_width (3.3.0)
+      unicode-emoji (~> 4.3)
+    unicode-emoji (4.3.0)
 
 PLATFORMS
   arm64-darwin-20
@@ -108,7 +111,7 @@ PLATFORMS
 DEPENDENCIES
   debug
   klee!
-  mcp (~> 0.6)
+  mcp (~> 1.0)
   minitest
   rake
   rake-manifest
@@ -117,4 +120,4 @@ DEPENDENCIES
   standard
 
 BUNDLED WITH
-  4.0.5
+  4.1.4
